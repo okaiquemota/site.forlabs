@@ -53,6 +53,40 @@ const analises_pigmentos = [
   P(54, 'Negro de Fumo 300', 'LT-861', 'Esmalte Sintético', 'Aprovado', -11, 'Bruno Carvalho', ['-0,15', '0,02', '0,05', '0,16', '101,2']),
   P(53, 'Verde Ftalocianina 7', 'LT-855', 'Tinta Acrílica', 'Reprovado', -15, 'Carla Mendes', ['1,40', '-1,22', '0,60', '1,95', '92,7']),
 ];
+// Histórico para o painel ter volume
+let semente = 7;
+const sorteio = (n) => { semente = (semente * 9301 + 49297) % 233280; return Math.floor((semente / 233280) * n); };
+const HIST_T = [
+  ['Resina Acrílica Estirenada', 'Polimer Química', 'RA', 'RESINAS', () => R(String(84 + sorteio(5)), '4' + (4 + sorteio(2)) + ',' + sorteio(10), '8,' + (2 + sorteio(3)), '1,0' + (3 + sorteio(2)))],
+  ['Resina Alquídica Média', 'Polimer Química', 'AL', 'RESINAS', () => R(String(89 + sorteio(4)), '50,' + sorteio(10), '7,' + (1 + sorteio(3)), '0,9' + (7 + sorteio(3)))],
+  ['Látex PVA Premium', 'Vinilsul', 'LX', 'LÁTEX', () => ({ 'Cobertura (%)': '97,' + sorteio(10), 'Brilho (UB)': String(5 + sorteio(3)), 'Viscosidade (KU)': String(98 + sorteio(8)) })],
+  ['Látex Acrílico Fosco', 'Vinilsul', 'LX', 'LÁTEX', () => ({ 'Cobertura (%)': '96,' + sorteio(10), 'Brilho (UB)': String(3 + sorteio(3)), 'Viscosidade (KU)': String(100 + sorteio(8)) })],
+  ['Dispersante Aniônico', 'Aditiva', 'AD', 'ADITIVOS', () => ({ 'Densidade (g/cm³)': '1,1' + sorteio(4), 'pH': '7,' + (7 + sorteio(3)), 'Aparência': 'Líquido límpido' })],
+  ['Emulsão Vinílica', 'Vinilsul', 'EV', 'RESINAS', () => R(String(76 + sorteio(5)), '55,' + sorteio(10), '5,' + sorteio(3), '1,08')],
+];
+const HIST_P = [['Dióxido de Titânio R-902', 'Tinta Acrílica Branca'], ['Óxido de Ferro Vermelho 130', 'Esmalte Sintético'], ['Azul Ftalocianina 15:3', 'Tinta Acrílica'], ['Amarelo Óxido 920', 'Látex PVA'], ['Negro de Fumo 300', 'Esmalte Sintético']];
+// Dias úteis dos últimos dois meses: 2 a 4 testes e 0 a 2 análises por dia, além dos registros acima
+for (let dd = -62; dd <= 0; dd++) {
+  const sem = new Date(dia(dd)).getDay();
+  if (sem === 0 || sem === 6) continue;
+  const nT = 2 + sorteio(3) - testes.filter((t) => t.data_teste === iso(dd)).length;
+  for (let k = 0; k < nT; k++) {
+    const [prod, fab, pre, cat, dados] = HIST_T[sorteio(HIST_T.length)];
+    const t = T(0, prod, fab, `${pre}-${1500 + sorteio(900)}`, cat, dd, dados(), dd + 365, ['Ana Ribeiro', 'Bruno Carvalho', 'Carla Mendes'][sorteio(3)]);
+    t.id = 'ht' + testes.length; t.created_at = dia(dd, 7, 5 + k * 15); testes.push(t);
+  }
+  const nP = sorteio(3) - analises_pigmentos.filter((a) => a.data_analise === iso(dd)).length;
+  for (let k = 0; k < nP; k++) {
+    const [prod, base] = HIST_P[sorteio(HIST_P.length)];
+    const r = sorteio(10);
+    const a = P(0, prod, 'LT-' + (600 + sorteio(250)), base, r < 7 ? 'Aprovado' : r < 9 ? 'Ajuste Necessário' : 'Reprovado', dd, ['Carla Mendes', 'Bruno Carvalho'][sorteio(2)], ['0,1' + sorteio(9), '-0,0' + sorteio(9), '0,' + sorteio(5) + '0', '0,' + (2 + sorteio(6)) + '0', '99,' + sorteio(9)]);
+    a.id = 'hp' + analises_pigmentos.length; a.created_at = dia(dd, 8, 5 + k * 20); analises_pigmentos.push(a);
+  }
+}
+// Códigos em ordem de cadastro, como no sistema; os mais recentes (T-00142 e P-00058) são os das fichas mostradas no site
+const numerar = (lista, ultimo) => { lista.sort((a, b) => (a.created_at < b.created_at ? 1 : -1)); lista.forEach((x, i) => { x.codigo_visual = ultimo - i; }); };
+numerar(testes, 142); numerar(analises_pigmentos, 58);
+
 const manuais_globais = [
   { id: 'm1', nome_arquivo: 'FISPQ - Resina Acrílica Estirenada.pdf', url_arquivo: 'm1.pdf', empresa_id: EMP, created_at: dia(-60) },
   { id: 'm2', nome_arquivo: 'Procedimento - Medição de Viscosidade KU.pdf', url_arquivo: 'm2.pdf', empresa_id: EMP, created_at: dia(-50) },
