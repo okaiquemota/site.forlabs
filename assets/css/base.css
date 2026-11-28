@@ -304,9 +304,9 @@ p, li { text-wrap: pretty; }
 .p-footer-brand { display: grid; gap: 1rem; align-content: start; }
 .p-footer-brand p { color: var(--text-2); font-size: 0.95rem; }
 .p-footer-nav { display: grid; grid-template-columns: repeat(3, minmax(0, auto)); gap: var(--sp-6) clamp(2rem, 6vw, 5rem); }
-.p-footer-nav div { display: grid; gap: 0.6rem; align-content: start; }
+.p-footer-nav div { display: grid; gap: 0.25rem; align-content: start; }
 .p-footer-nav span { margin-bottom: 0.3rem; font-size: 0.72rem; font-weight: 650; letter-spacing: 0.18em; text-transform: uppercase; color: var(--text-3); }
-.p-footer-nav a { color: var(--text-2); font-size: 0.9rem; }
+.p-footer-nav a { display: inline-block; padding-block: 0.2rem; color: var(--text-2); font-size: 0.9rem; }
 .p-footer-nav a:hover { color: var(--primary); }
 @media (max-width: 479px) { .p-footer-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .p-footer-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.6rem; padding-block: var(--sp-5); border-top: 1px solid var(--line); }
