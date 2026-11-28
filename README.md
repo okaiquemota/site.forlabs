@@ -20,13 +20,17 @@ Edite só `assets/js/config.js`:
 index.html                página do produto (hero, telas, como funciona, recursos, detalhes, para quem é, planos, perguntas)
 termos.html               Termos de Uso, servido em /termos
 privacidade.html          Política de Privacidade, servida em /privacidade
+404.html                  página de endereço não encontrado (o GitHub Pages usa sozinho)
+robots.txt, sitemap.xml   para os buscadores
 assets/css/base.css       tokens, reset e componentes compartilhados pelas três páginas
 assets/css/site.css       layout da página do produto
 assets/js/config.js       links, WhatsApp e planos
 assets/js/site.js         planos, menu, animações e links da página
 assets/img/forlabs.svg    logo e favicon
 assets/img/produto/       capturas do sistema
-assets/vendor/            Inter (OFL) e Bootstrap Icons (MIT)
+assets/img/og-forlabs.jpg imagem de compartilhamento (WhatsApp, LinkedIn), 1200×630
+assets/vendor/            Inter (OFL) e Bootstrap Icons (MIT), só com os ícones usados
+tools/                    script que recaptura as telas do sistema com dados fictícios
 CNAME                     domínio customizado do GitHub Pages
 ```
 
@@ -37,6 +41,21 @@ Sóbria e empresarial: fundo claro, o azul do sistema (`#2994F2`) como único ac
 ## Telas do sistema
 
 As imagens em `assets/img/produto/` são capturas do `app.forlabs` rodando com dados de demonstração (empresa, pessoas, produtos e números fictícios), no tema claro: 1440×860 para o computador e 780×1560 para o celular, em WebP.
+
+Quando o visual do app mudar, recapture todas de uma vez:
+
+```bash
+# no repositório do app, com um Supabase de mentira
+VITE_SUPABASE_URL=https://demo.supabase.co VITE_SUPABASE_ANON_KEY=demo npx vite --port 5174
+# aqui, com o Playwright instalado
+TZ=America/Sao_Paulo node tools/capturar-telas.js
+```
+
+Os dados fictícios ficam em `tools/mock-supabase.js`; nenhuma consulta sai para a internet.
+
+## Ícones
+
+Para carregar menos, o site usa um recorte do Bootstrap Icons (`bootstrap-icons-site.min.css` e `fonts/bootstrap-icons-site.woff2`, cerca de 3 KB) com só os ícones que aparecem nas páginas. O pacote completo (`bootstrap-icons.min.css` e `fonts/bootstrap-icons.woff2`) fica no repositório só como fonte do recorte. Depois de usar um ícone novo numa página, rode `python3 tools/recortar-icones.py` (precisa de `pip install fonttools brotli`) para regenerar o recorte.
 
 ## Desenvolvimento local
 
