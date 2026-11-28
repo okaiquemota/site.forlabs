@@ -23,9 +23,13 @@
 
   /* ---------- Links ---------- */
   $$('[data-app]').forEach((a) => { a.href = app + a.dataset.app; });
-  $$('[data-trial]').forEach((a) => { a.href = wa(MSG.trial); });
-  $$('[data-sales]').forEach((a) => { a.href = wa(MSG.sales); });
-  $$('[data-trial], [data-sales]').forEach((a) => { a.target = '_blank'; a.rel = 'noopener'; });
+  // Cadastro self-service no sistema, ou conversa no WhatsApp quando ele está desligado
+  const signup = CFG.signup ? `${app}cadastro` : null;
+  $$('[data-trial]').forEach((a) => {
+    a.href = signup || wa(MSG.trial);
+    if (!signup) { a.target = '_blank'; a.rel = 'noopener'; }
+  });
+  $$('[data-sales]').forEach((a) => { a.href = wa(MSG.sales); a.target = '_blank'; a.rel = 'noopener'; });
   $$('[data-year]').forEach((el) => { el.textContent = new Date().getFullYear(); });
 
   /* ---------- Planos ---------- */
@@ -38,14 +42,24 @@
       const price = hasPrice
         ? `<div class="plan-price" aria-label="${esc(money(p.price))} por mês"><span class="cur" aria-hidden="true">R$</span><strong aria-hidden="true">${Math.floor(p.price).toLocaleString('pt-BR')}</strong><span class="cents" aria-hidden="true">,${String(Math.round((p.price % 1) * 100)).padStart(2, '0')}<small>/mês</small></span></div>`
         : '<div class="plan-price is-quote"><strong>Sob consulta</strong></div>';
-      const per = hasPrice ? 'Por mês, com todos os módulos.' : 'Montamos a proposta com você, de acordo com a rotina do laboratório.';
+      const per = !hasPrice
+        ? 'Montamos a proposta com você, de acordo com a rotina do laboratório.'
+        : typeof p.yearly === 'number'
+          ? `Por mês, sem fidelidade. Ou ${esc(money(p.yearly))} no plano anual.`
+          : 'Por mês, com todos os módulos.';
+      const buy = hasPrice && signup
+        ? `<a class="btn btn-primary btn-lg btn-block" href="${signup}">${CFG.trialDays ? `Testar ${CFG.trialDays} dias grátis` : 'Assinar'}</a>`
+        : `<a class="btn btn-primary btn-lg btn-block" href="${wa(MSG.quote(p))}" target="_blank" rel="noopener">${hasPrice ? 'Assinar' : 'Pedir proposta'}</a>`;
+      const second = signup
+        ? `<a class="btn btn-outline btn-block" href="${wa(MSG.sales)}" target="_blank" rel="noopener">Falar com a equipe</a>`
+        : `<a class="btn btn-outline btn-block" href="${wa(MSG.trial)}" target="_blank" rel="noopener">Testar grátis</a>`;
       return `<article class="plan-card${featured ? ' is-featured' : ''}" data-reveal>
         <div class="plan-head"><h3 class="plan-name">${esc(p.name)}</h3>${p.tag ? `<span class="plan-tag">${esc(p.tag)}</span>` : ''}</div>
         ${price}
         <p class="plan-per">${per}</p>
         <div class="plan-actions">
-          <a class="btn btn-primary btn-lg btn-block" href="${wa(MSG.quote(p))}" target="_blank" rel="noopener">${hasPrice ? 'Assinar' : 'Pedir proposta'}</a>
-          <a class="btn btn-outline btn-block" href="${wa(MSG.trial)}" target="_blank" rel="noopener">Testar grátis</a>
+          ${buy}
+          ${second}
         </div>
       </article>`;
     }).join('');
